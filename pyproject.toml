@@ -12,6 +12,8 @@ authors = [
     { name = "Paul Leitner", email = "paul.leitner89@gmail.com" }
 ]
 dependencies = [
+    "accelerate>=1.9.0",
+    "dfloat11>=0.3.1",
     "diffusers @ git+https://github.com/huggingface/diffusers",
     "fastmcp>=2.11.1",
     "loguru>=0.7.0",

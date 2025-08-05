@@ -12,6 +12,19 @@ A Model Context Protocol (MCP) server that enables Claude Desktop to generate im
 - **Parameter Control**: Fine-tune inference steps, CFG scale, and random seeds
 - **Comprehensive Testing**: 81% test coverage with mocked ML models
 
+## 📦 Dependencies
+
+This project integrates multiple ML and web technologies:
+
+- **Core MCP**: FastMCP 2.11+ for rapid MCP server development
+- **ML Stack**: PyTorch 2.7+, Diffusers (dev branch), Transformers 4.54+
+- **Image Pipeline**: QwenImagePipeline (requires development diffusers from git)
+- **Configuration**: Pydantic Settings for type-safe environment management
+- **Async Runtime**: Built on asyncio for non-blocking operations
+
+### Why Transformers?
+The `transformers` library is a transitive dependency of QwenImagePipeline - while our code only imports from `diffusers`, the Qwen-Image model internally requires Transformers for tokenization and model components.
+
 ## 🚀 Quick Start
 
 ### Installation
@@ -24,6 +37,12 @@ git clone <repository-url>
 cd qwen_image_mcp
 make install
 ```
+
+### ⚠️ First Run Setup
+**Important**: First image generation downloads ~3-4 GB Qwen-Image model from Hugging Face (5-15 minutes). Ensure you have:
+- Stable internet connection  
+- 5+ GB free storage space
+- Allow extra time for initial setup
 
 ### Claude Desktop Setup
 

@@ -23,6 +23,32 @@ uv run python src/qwen_image_mcp/server.py
 ```
 You should see the FastMCP banner and server initialization messages.
 
+## ⚠️ First Run Setup
+
+**Important**: The first time you generate an image will involve downloading the Qwen-Image model from Hugging Face, which may take 5-15 minutes depending on your internet connection.
+
+### What Happens on First Run:
+- **Model Download**: Qwen-Image model (~3-4 GB) downloads automatically from Hugging Face
+- **Dependency Loading**: The `transformers` library loads additional model components
+- **Model Caching**: Models are cached locally (typically in `~/.cache/huggingface/`)
+- **Initial Generation**: First image generation may take 2-3 minutes
+
+### Storage Requirements:
+- **Minimum**: 5 GB free space for model caching
+- **Recommended**: 10+ GB for optimal performance and model variants
+- **Location**: Models cached in `~/.cache/huggingface/hub/`
+
+### Network Requirements:
+- **Internet Connection**: Required for initial model download only
+- **Bandwidth**: Broadband recommended for reasonable download times
+- **Offline Use**: After initial setup, works completely offline
+
+### First Run Checklist:
+- ✅ Stable internet connection
+- ✅ Sufficient storage space (5+ GB)
+- ✅ Allow 15+ minutes for complete setup
+- ✅ Monitor first generation attempt for download progress
+
 ## Claude Desktop Configuration
 
 ### Step 1: Locate Configuration File
@@ -122,7 +148,10 @@ Generated images are saved to your configured output directory (default: `output
 ### Generation Errors
 - **CUDA out of memory**: Server automatically falls back to CPU
 - **Model loading fails**: Check internet connection for first-time model download
+- **Missing transformers dependency**: Run `uv sync` to ensure all dependencies installed
+- **"QwenImagePipeline not available"**: Requires development diffusers from git (already configured)
 - **Permission errors**: Ensure output directory is writable
+- **Hugging Face cache issues**: Clear cache with `rm -rf ~/.cache/huggingface/` and retry
 
 ### Performance Tips
 - First generation may take longer (model download)

@@ -138,6 +138,24 @@ This project implements a Model Context Protocol server using FastMCP. Key archi
 **Problem**: mypy reports import errors for ML libraries
 **Solution**: Install type stubs or add `# type: ignore` for untyped ML dependencies
 
+### Transitive Dependency Detection
+**Problem**: Missing dependencies (like `transformers`) not caught by comprehensive test mocking
+**Root Cause**: Extensive mocking in `conftest.py` prevents real dependency imports during testing
+**Symptoms**: Tests pass but production code fails with import errors
+**Solutions**: 
+- Add integration tests that avoid mocking for dependency validation
+- Use `import` statements in test files to verify dependencies exist
+- Create "smoke tests" that actually instantiate real objects without full execution
+- Consider partial mocking that preserves import chains
+
+### Lazy Loading Testing Challenges
+**Problem**: `_load_pipeline()` method only executes on first real usage, not during testing
+**Impact**: Dependency issues and model loading errors not caught until production
+**Testing Strategy**:
+- Create integration tests that trigger lazy loading
+- Test `_load_pipeline()` method explicitly with real dependencies
+- Add startup validation that checks all required imports without full model loading
+
 ## Architecture Decisions
 
 - **Why FastMCP?**: Rapid MCP server development with built-in protocol compliance

@@ -89,6 +89,36 @@
 - **Quality Gates**: Automated test/format/type checking catches issues before they reach production
 - **Memory Documentation**: Systematic session tracking prevents knowledge loss across development sessions
 
+## Transitive Dependency Detection Challenges (2025-08-05)
+
+### The Missing Transformers Dependency Issue
+- **Problem**: `transformers` library was missing from pyproject.toml dependencies, but tests passed
+- **Root Cause**: Comprehensive test mocking in `conftest.py` prevented real dependency imports during testing
+- **Discovery**: Only found when testing in production (Claude Desktop integration)
+
+### Why Comprehensive Mocking Masks Dependencies
+- **Extensive Mocking**: Tests mock `QwenImagePipeline`, `torch`, and all ML components completely
+- **Import Chain Breaking**: Mocking prevents the real import chain: `diffusers.QwenImagePipeline` → `transformers`
+- **Lazy Loading Impact**: `_load_pipeline()` method only executes on first real usage, not during testing
+- **False Confidence**: Tests achieve high coverage (81.40%) but miss critical production dependencies
+
+### Testing Strategy Solutions
+- **Dependency Validation Tests**: Created `tests/integration/test_dependencies.py` with real imports
+- **Smoke Tests**: Test import chains without full model instantiation to catch missing dependencies
+- **Partial Mocking**: Consider mocking execution but preserving import chains
+- **Integration Test Expansion**: Tests that verify dependency availability without mocking
+
+### Additional Dependencies Discovered
+- **transformers**: Required by QwenImagePipeline for tokenization and model components
+- **accelerate**: Needed for optimized model loading and memory management
+- **Both**: Transitive dependencies not directly imported by our code but required at runtime
+
+### Future Prevention Strategies
+- **Import Validation**: Add explicit import tests for all critical transitive dependencies
+- **Dependency Smoke Tests**: Test pipeline class instantiation with non-existent models (catches import errors)
+- **CI/CD Integration**: Run dependency validation tests in clean environments
+- **Documentation**: Clearly document the dependency chain and why each library is needed
+
 ## Bleeding-Edge Model Integration Learnings (2025-08-05)
 
 ### Real-World Debugging Experience
