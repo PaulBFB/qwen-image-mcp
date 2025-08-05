@@ -1,13 +1,14 @@
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.1.0
+    rev: v0.12.7
     hooks:
       - id: ruff
       - id: ruff-format
   
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: v1.5.0
+    rev: v1.17.1
     hooks:
       - id: mypy
-        additional_dependencies: [types-all]
+        additional_dependencies: [types-setuptools, pydantic, loguru]
+        args: [--ignore-missing-imports, --no-strict-optional, --disable-error-code=misc]

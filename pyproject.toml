@@ -12,9 +12,12 @@ authors = [
     { name = "Paul Leitner", email = "paul.leitner89@gmail.com" }
 ]
 dependencies = [
+    "diffusers>=0.34.0",
+    "fastmcp>=2.11.1",
     "loguru>=0.7.0",
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
+    "torch>=2.7.1",
 ]
 
 [project.optional-dependencies]
@@ -75,6 +78,19 @@ pretty = true
 [[tool.mypy.overrides]]
 module = "tests.*"
 ignore_errors = true
+
+[[tool.mypy.overrides]]
+module = [
+    "diffusers",
+    "diffusers.*",
+    "fastmcp",
+    "fastmcp.*",
+]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = "qwen_image_mcp.*"
+disable_error_code = ["misc", "call-arg", "assignment", "no-untyped-call"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

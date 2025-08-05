@@ -1,47 +1,62 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
-Qwen Image MCP - A small MCP server to enable claude desktop to create images using qwen-image
+Qwen Image MCP - A Model Context Protocol (MCP) server that enables Claude Desktop to generate images using the Qwen vision-language model. Uses FastMCP framework for server implementation and integrates PyTorch/Diffusers for image generation.
 
 ## Development Environment
 
 ### Quick Start
 ```bash
-# Install project in development mode
+# Install project in development mode with all dependencies
 make install
 
-# Run tests with coverage
+# Run single test file
+uv run pytest tests/unit/test_core.py -v
+
+# Run tests with coverage (80% minimum required)
 make test
+
+# Watch mode for continuous testing
+make test-watch
 
 # Format and lint code
 make format
 
-# Type check
+# Type check only
 make mypy
+
+# Check without fixing
+make lint
+
+# Build MCP server package
+make build
 ```
 
-### Tool Versions
-- Python: 3.12
-- Package Manager: uv (latest)
-- Build Backend: hatchling
+### Key Dependencies
+- **Python**: 3.12+ (required)
+- **Package Manager**: uv (10-100x faster than pip)
+- **Build Backend**: hatchling
+- **MCP Framework**: FastMCP 2.11.1+ for server implementation
+- **ML Stack**: PyTorch 2.7.1+, Diffusers 0.34.0+ for image generation
+- **Config/Validation**: Pydantic 2.0+ with Settings for type-safe configuration
 
 ## Project Structure
 
 ```
 qwen_image_mcp/
-├── src/
-│   └── qwen_image_mcp/    # Main package (use this for imports)
-│       ├── __init__.py
-│       ├── __main__.py         # CLI entry point
-│       └── core/               # Core business logic
-├── tests/                      # pytest test suite
-├── docs/                       # Project documentation
-├── scripts/                    # Utility scripts
-└── project-management/         # Development tracking
-    └── memory/                 # Claude Code memory files
+├── src/qwen_image_mcp/         # Main package (use this for imports)
+│   ├── __init__.py
+│   ├── config.py               # Pydantic Settings configuration
+│   ├── schemas/                # Pydantic models and validation
+│   └── utils/                  # Helper functions and logging
+├── tests/
+│   ├── unit/                   # Unit tests (fast, isolated)
+│   ├── integration/            # Integration tests (slower, external deps)
+│   └── fixtures/               # Test data and fixtures
+└── project-management/memory/  # Claude Code session tracking
 ```
 
 ## Import Patterns
@@ -49,11 +64,12 @@ qwen_image_mcp/
 Always use absolute imports from the package root:
 ```python
 # Correct
-from qwen_image_mcp.core import DataProcessor
+from qwen_image_mcp.config import Settings
+from qwen_image_mcp.schemas.base import BaseModel
 from qwen_image_mcp.utils.helpers import validate_input
 
 # Incorrect
-from core import DataProcessor  # Relative import
+from config import Settings  # Relative import
 import sys; sys.path.append...  # Path manipulation
 ```
 
@@ -72,6 +88,21 @@ import sys; sys.path.append...  # Path manipulation
 5. **Quality Checks**: Run `make test format mypy` before marking complete
 6. **Documentation**: Update memory files throughout session
 
+## MCP Server Architecture
+
+This project implements a Model Context Protocol server using FastMCP. Key architectural patterns:
+
+### MCP Server Implementation
+- **Server Framework**: FastMCP for rapid MCP server development
+- **Protocol Compliance**: Follows MCP specification for tool/resource registration
+- **Image Generation**: Integrates Qwen vision model via PyTorch/Diffusers pipeline
+- **Configuration**: Environment-based settings via Pydantic Settings
+
+### Core Components
+- **config.py**: Centralized settings with environment variable support
+- **schemas/**: Pydantic models for request/response validation
+- **utils/**: Shared utilities including structured logging setup
+
 ## Code Standards
 
 ### Python Specific
@@ -79,30 +110,38 @@ import sys; sys.path.append...  # Path manipulation
 - **Type Hints**: Required for function signatures and complex variables
 - **Error Handling**: Use specific exceptions, avoid bare except
 - **Logging**: Use loguru with structured logging: `logger.info("Processing {count} items", count=len(items))`
+- **Async/Await**: Use async patterns for MCP server operations
 
 ### Testing Requirements
-- **Coverage Target**: 80% for all modified code
+- **Coverage Target**: 80% for all modified code (enforced by pytest-cov)
 - **Test Organization**: Mirror src/ structure in tests/
-- **Fixtures**: Use pytest fixtures for reusable test data
-- **Mocking**: Mock external API calls and file I/O in unit tests
+- **Unit Tests**: Fast, isolated tests in tests/unit/ - mock PyTorch/model loading
+- **Integration Tests**: End-to-end MCP server tests in tests/integration/
+- **Fixtures**: Use pytest fixtures for reusable test data and mock models
+- **Async Testing**: Use pytest-asyncio for testing MCP server endpoints
 
 ## Common Issues & Solutions
 
-### Import Errors
-**Problem**: `ModuleNotFoundError` when running code
+### Import Errors  
+**Problem**: `ModuleNotFoundError` when running code  
 **Solution**: Run `make install` to install package in editable mode
 
-### Type Checking Errors
-**Problem**: mypy reports import errors
-**Solution**: Ensure all dependencies have type stubs (`types-*` packages)
+### PyTorch/CUDA Issues
+**Problem**: CUDA out of memory or PyTorch import errors
+**Solution**: Use CPU-only PyTorch for development, mock model loading in tests
 
-### Test Discovery
-**Problem**: pytest can't find tests
-**Solution**: Ensure `__init__.py` exists in test directories
+### MCP Server Connection Issues
+**Problem**: Claude Desktop can't connect to MCP server
+**Solution**: Check server logs, verify FastMCP configuration and port settings
+
+### Type Checking Errors
+**Problem**: mypy reports import errors for ML libraries
+**Solution**: Install type stubs or add `# type: ignore` for untyped ML dependencies
 
 ## Architecture Decisions
 
-- **Why src/ layout?**: Prevents accidental imports, ensures testing against installed package
+- **Why FastMCP?**: Rapid MCP server development with built-in protocol compliance
+- **Why src/ layout?**: Prevents accidental imports, ensures testing against installed package  
 - **Why uv?**: 10-100x faster than pip, unified tool for all package management
-- **Why Pydantic?**: Runtime validation, automatic JSON schema generation, IDE support
-- **Why loguru?**: Simpler than standard logging, structured logging support
+- **Why Pydantic?**: Runtime validation, automatic JSON schema generation, MCP message validation
+- **Why PyTorch/Diffusers?**: Industry standard for ML model inference, extensive Qwen model support
