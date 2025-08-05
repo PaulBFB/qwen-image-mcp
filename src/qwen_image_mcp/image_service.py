@@ -10,9 +10,9 @@ import torch
 from loguru import logger
 
 try:
-    from diffusers import DiffusionPipeline
+    from diffusers import QwenImagePipeline
 except ImportError:
-    DiffusionPipeline = None
+    QwenImagePipeline = None
 
 from datetime import UTC
 
@@ -64,13 +64,15 @@ class QwenImageService:
         if self.pipeline is not None:
             return
 
-        if DiffusionPipeline is None:
-            raise ImportError("diffusers package not installed")
+        if QwenImagePipeline is None:
+            raise ImportError(
+                "diffusers package not installed or QwenImagePipeline not available"
+            )
 
         try:
             logger.info(f"Loading Qwen-Image model: {self.settings.model_name}")
 
-            self.pipeline = DiffusionPipeline.from_pretrained(
+            self.pipeline = QwenImagePipeline.from_pretrained(
                 self.settings.model_name, torch_dtype=self.torch_dtype
             )
             self.pipeline = self.pipeline.to(self.device)
@@ -84,7 +86,7 @@ class QwenImageService:
                 self.device = "cpu"
                 self.torch_dtype = torch.float32
                 try:
-                    self.pipeline = DiffusionPipeline.from_pretrained(
+                    self.pipeline = QwenImagePipeline.from_pretrained(
                         self.settings.model_name, torch_dtype=self.torch_dtype
                     )
                     self.pipeline = self.pipeline.to(self.device)

@@ -12,12 +12,13 @@ authors = [
     { name = "Paul Leitner", email = "paul.leitner89@gmail.com" }
 ]
 dependencies = [
-    "diffusers>=0.34.0",
+    "diffusers @ git+https://github.com/huggingface/diffusers",
     "fastmcp>=2.11.1",
     "loguru>=0.7.0",
     "pydantic>=2.0.0",
     "pydantic-settings>=2.0.0",
     "torch>=2.7.1",
+    "transformers>=4.54.1",
 ]
 
 [project.optional-dependencies]
@@ -35,6 +36,9 @@ dev = [
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/qwen_image_mcp"]
+
+[tool.hatch.metadata]
+allow-direct-references = true
 
 [tool.ruff]
 line-length = 88

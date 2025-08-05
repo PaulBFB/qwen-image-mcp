@@ -42,7 +42,7 @@ def sample_image():
 
 @pytest.fixture
 def mock_pipeline(sample_image):
-    """Mock DiffusionPipeline for testing."""
+    """Mock QwenImagePipeline for testing."""
     mock_pipe = Mock()
     mock_result = Mock()
     mock_result.images = [sample_image]
@@ -53,9 +53,9 @@ def mock_pipeline(sample_image):
 
 @pytest.fixture
 def mock_diffusion_pipeline(mock_pipeline):
-    """Mock the DiffusionPipeline class."""
+    """Mock the QwenImagePipeline class."""
     with patch(
-        "qwen_image_mcp.image_service.DiffusionPipeline", mock_pipeline.__class__
+        "qwen_image_mcp.image_service.QwenImagePipeline", mock_pipeline.__class__
     ) as mock_class:
         mock_class.from_pretrained = Mock(return_value=mock_pipeline)
         yield mock_class

@@ -89,7 +89,39 @@
 - **Quality Gates**: Automated test/format/type checking catches issues before they reach production
 - **Memory Documentation**: Systematic session tracking prevents knowledge loss across development sessions
 
-## Pre-commit Hook & Type System Learnings (2025-08-05)
+## Bleeding-Edge Model Integration Learnings (2025-08-05)
+
+### Real-World Debugging Experience
+- **Timeline Awareness**: Qwen-Image was released August 4, 2025 - the same day we encountered the integration issue
+- **Dependency Lag**: Brand new models often require development versions of supporting libraries
+- **Release Cycle Understanding**: Critical to check model release dates against supporting library stable releases
+- **Documentation Gaps**: Newly released models may have incomplete or evolving documentation
+
+### Development Dependency Management
+- **Git Dependencies**: Python projects can use `package @ git+https://github.com/org/repo` syntax for bleeding-edge versions
+- **Hatch Configuration**: `allow-direct-references = true` required in `[tool.hatch.metadata]` for git dependencies
+- **Version Pinning**: Development versions like `0.35.0.dev0` provide access to unreleased features
+- **Risk Assessment**: Development dependencies trade stability for latest features - appropriate for research/prototyping
+
+### QwenImagePipeline Integration Insights
+- **API Consistency**: QwenImagePipeline maintains same parameter structure as other diffusion pipelines
+- **Import Path Changes**: Simple switch from `diffusers.DiffusionPipeline` to `diffusers.QwenImagePipeline`
+- **Parameter Compatibility**: All existing parameters (prompt, negative_prompt, width, height, etc.) supported
+- **Infrastructure Preservation**: Device detection, error handling, and metadata generation remain intact
+
+### Test Suite Adaptation
+- **Mock Updates**: Changing underlying implementations requires updating test fixture mocks
+- **Import Mocking**: Test fixtures must mock the correct import path after code changes
+- **Regression Prevention**: Comprehensive test coverage ensures changes don't break existing functionality
+- **Documentation Synchronization**: Update fixture docstrings to reflect new implementations being mocked
+
+### Quality Gate Validation Patterns
+- **Incremental Verification**: Run quality gates after each major change to catch issues early
+- **Coverage Maintenance**: Ensure test coverage remains above thresholds despite implementation changes
+- **Type Safety**: MyPy catches import and usage errors when switching between similar APIs
+- **Formatting Consistency**: Automated formatting prevents style drift during rapid development
+
+## Pre-commit Hook & Type System Learnings (Previous Session)
 
 ### Pre-commit Hook Management
 - **Version Synchronization**: Critical to keep pre-commit hook versions aligned with local tool installations
